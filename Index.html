@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Character Test</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #1a1a1a; }
+    #instructions {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: white;
+      font-family: sans-serif;
+      background: rgba(0,0,0,0.7);
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+  <!-- Load Three.js and GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <div id="instructions">Use <b>W, A, S, D</b> or <b>Arrow Keys</b> to move the character.</div>
+
+  <script>
+    // 1. Setup Scene, Camera, and Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x222222);
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 3, 5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // 2. Add Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    // 3. Add Floor Grid
+    const gridHelper = new THREE.GridHelper(50, 50);
+    scene.add(gridHelper);
+
+    // 4. Load Your 3D Model
+    let character;
+    const loader = new THREE.GLTFLoader();
+    
+    // Direct raw URL to your GLB file on GitHub
+    const modelUrl = 'https://raw.githubusercontent.com/cariagamichelleetol-ops/Ppy/main/kirito.glb';
+
+    loader.load(modelUrl, (gltf) => {
+      character = gltf.scene;
+      character.scale.set(1, 1, 1); // Adjust scale if model appears too small or big
+      scene.add(character);
+    });
+
+    // 5. Handle Keyboard Input for Movement
+    const keys = {};
+    window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
+    window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+
+    // Camera Orbit Controls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+    // 6. Game Loop
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (character) {
+        const moveSpeed = 0.05;
+        if (keys['w'] || keys['arrowup']) character.position.z -= moveSpeed;
+        if (keys['s'] || keys['arrowdown']) character.position.z += moveSpeed;
+        if (keys['a'] || keys['arrowleft']) character.position.x -= moveSpeed;
+        if (keys['d'] || keys['arrowright']) character.position.x += moveSpeed;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Handle Window Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
